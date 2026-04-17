@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<!--
+════════════════════════════════════════════════════════════════════════════════
+   PERSONNALISATION RAPIDE DU SITE
+
+   Utilise Ctrl+H (Rechercher/Remplacer) de ton éditeur et remplace
+   chaque {{VARIABLE}} par ta valeur. Clique "Tout remplacer" à chaque fois.
+════════════════════════════════════════════════════════════════════════════════
+
+  ENTREPRISE
+  ──────────
+  {{NOM_ENTREPRISE}}       Nom commercial                ex: R.BEGUIN
+  {{NOM_GERANT}}           Nom du gérant                 ex: R. BEGUIN
+
+  TÉLÉPHONE
+  ─────────
+  {{TEL}}                  Numéro affiché (espaces)      ex: 06 72 61 45 67
+  {{TEL_RAW}}              Numéro sans espace (pour tel:) ex: 0672614567
+
+  ADRESSE
+  ───────
+  {{RUE}}                  Numéro + rue                  ex: 96 Rue du Verger-Soreau
+  {{CP}}                   Code postal                   ex: 49400
+  {{VILLE}}                Ville                         ex: Saumur
+  {{DEPARTEMENT}}          Département écrit             ex: Maine-et-Loire
+  {{NUM_DEPT}}             Numéro du département         ex: 49
+  {{ADRESSE_COMPLETE}}     Adresse longue (mentions légales) avec département et pays
+                              ex: 96 Rue du Verger-Soreau, 49400 Saumur (Maine-et-Loire), France
+
+  INFOS LÉGALES
+  ─────────────
+  {{SIRET}}                14 chiffres                   ex: 984 919 415 00013
+  {{SIREN}}                9 chiffres                    ex: 984 919 415
+  {{CODE_APE}}             Code APE / NAF                ex: 4321A
+
+════════════════════════════════════════════════════════════════════════════════
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{NOM_ENTREPRISE}} Électricité — Électricien à {{VILLE}} ({{NUM_DEPT}})</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6f3;
+  --white: #ffffff;
+  --dark: #1a1a1a;
+  --mid: #3d3d3d;
+  --muted: #888;
+  --light: #efefec;
+  --border: #e2e1de;
+  --accent: #f5c400;
+  --accent-dark: #d4a800;
+  --accent-bg: #fffbea;
+  --blue: #1d3557;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--dark);font-family:'Outfit',sans-serif;font-weight:400;overflow-x:hidden;line-height:1.6}
+
+/* TOPBAR */
+.topbar{background:var(--blue);padding:9px 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar-left{display:flex;align-items:center;gap:24px}
+.topbar-item{display:flex;align-items:center;gap:7px;font-size:0.8rem;color:rgba(255,255,255,0.75)}
+.topbar-phone{display:flex;align-items:center;gap:7px;font-size:0.9rem;font-weight:700;color:var(--accent);text-decoration:none}
+.topbar-badge{background:var(--accent);color:#000;font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px;border-radius:2px}
+
+/* NAV */
+nav{background:var(--white);position:sticky;top:0;z-index:200;border-bottom:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:72px}
+.nav-logo-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--blue)}
+.nav-logo-sub{font-size:0.65rem;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.nav-links{list-style:none;display:flex;align-items:center;gap:4px}
+.nav-links a{text-decoration:none;font-size:0.85rem;font-weight:500;color:var(--mid);padding:8px 14px;border-radius:4px;transition:color .18s,background .18s}
+.nav-links a:hover{color:var(--blue);background:var(--light)}
+.nav-cta-btn{background:var(--accent);color:#000;font-size:0.82rem;font-weight:600;padding:10px 22px;border-radius:4px;text-decoration:none;white-space:nowrap;transition:background .18s,transform .18s;display:flex;align-items:center;gap:7px}
+.nav-cta-btn:hover{background:var(--accent-dark);transform:translateY(-1px)}
+
+/* BURGER */
+.burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;background:none;border:1px solid var(--border);border-radius:4px;cursor:pointer;padding:10px}
+.burger span{display:block;width:100%;height:1.5px;background:var(--dark);transition:transform .3s,opacity .2s;transform-origin:center}
+.burger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* MOBILE MENU */
+.mobile-menu{display:none;position:fixed;inset:0;z-index:190;background:var(--white);flex-direction:column;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s;padding:40px 24px}
+.mobile-menu.open{opacity:1;pointer-events:all}
+.mobile-nav-links{list-style:none;display:flex;flex-direction:column;align-items:center;width:100%;max-width:320px;margin-bottom:28px}
+.mobile-nav-links li{width:100%;border-bottom:1px solid var(--border)}
+.mobile-nav-links li:first-child{border-top:1px solid var(--border)}
+.mobile-nav-links a{display:block;padding:18px 0;font-size:1.05rem;font-weight:500;color:var(--dark);text-decoration:none;text-align:center;transition:color .2s}
+.mobile-nav-links a:hover{color:var(--blue)}
+.mobile-menu-cta{background:var(--accent);color:#000;font-size:0.88rem;font-weight:600;padding:14px 36px;border-radius:4px;text-decoration:none;margin-top:8px}
+.mobile-menu-phone{margin-top:16px;font-size:1.1rem;font-weight:700;color:var(--blue);text-decoration:none}
+
+/* HERO */
+.hero{position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden;padding:0}
+.hero-bg{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1600&q=80');background-size:cover;background-position:center}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,rgba(29,53,87,0.9) 0%,rgba(29,53,87,0.65) 55%,rgba(29,53,87,0.3) 100%)}
+.hero-content{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:80px 40px 140px;width:100%}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-size:0.72rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;padding:6px 14px;border-radius:2px;margin-bottom:28px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;color:var(--white);line-height:1.15;max-width:660px;margin-bottom:20px}
+.hero h1 span{color:var(--accent)}
+.hero-desc{font-size:1rem;color:rgba(255,255,255,0.8);max-width:500px;line-height:1.75;margin-bottom:36px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#000;font-family:'Outfit',sans-serif;font-size:0.88rem;font-weight:600;padding:13px 26px;border-radius:4px;text-decoration:none;border:none;cursor:pointer;transition:background .18s,transform .18s}
+.btn-primary:hover{background:var(--accent-dark);transform:translateY(-2px)}
+.btn-outline{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--white);font-family:'Outfit',sans-serif;font-size:0.88rem;font-weight:500;padding:13px 26px;border-radius:4px;border:1.5px solid rgba(255,255,255,0.45);text-decoration:none;cursor:pointer;transition:border-color .18s,background .18s}
+.btn-outline:hover{border-color:white;background:rgba(255,255,255,0.08)}
+
+/* STATS BAR */
+.hero-stats{position:absolute;bottom:0;left:0;right:0;background:var(--white);z-index:3;border-top:3px solid var(--accent)}
+.hero-stats-inner{max-width:1200px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:repeat(4,1fr)}
+.hero-stat{padding:22px 20px;display:flex;align-items:center;gap:14px;border-right:1px solid var(--border)}
+.hero-stat:last-child{border-right:none}
+.stat-icon{width:42px;height:42px;background:var(--accent-bg);border:1px solid rgba(245,196,0,0.4);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.stat-num{font-size:1.25rem;font-weight:700;color:var(--blue);line-height:1}
+.stat-lbl{font-size:0.72rem;color:var(--muted);margin-top:2px}
+
+/* SECTIONS */
+section{padding:88px 40px}
+.container{max-width:1200px;margin:0 auto}
+.section-tag{font-size:0.7rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--accent-dark);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.section-tag::before{content:'';width:28px;height:2px;background:var(--accent)}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.5vw,2.6rem);font-weight:700;color:var(--blue);line-height:1.2;margin-bottom:14px}
+.section-sub{font-size:0.95rem;color:var(--muted);max-width:540px;line-height:1.75}
+
+/* PRESENTATION */
+.presentation{background:var(--white)}
+.presentation-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.pres-img-wrap{position:relative}
+.pres-img-wrap img{width:100%;height:440px;object-fit:cover;border-radius:6px;display:block}
+.pres-badge{position:absolute;bottom:-18px;right:-18px;background:var(--blue);color:white;width:108px;height:108px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:4px solid var(--white);box-shadow:0 4px 20px rgba(0,0,0,0.15)}
+.pres-badge-num{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--accent);line-height:1}
+.pres-badge-txt{font-size:0.58rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.75);margin-top:4px}
+.pres-content{padding-right:10px}
+.pres-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin:26px 0 32px}
+.pres-list li{display:flex;align-items:flex-start;gap:11px;font-size:0.9rem;color:var(--mid)}
+.pres-check{width:20px;height:20px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;flex-shrink:0;margin-top:2px;color:#000;font-weight:700}
+.rge-inline{display:inline-flex;align-items:center;gap:8px;background:var(--accent-bg);border:1px solid var(--accent);padding:9px 16px;border-radius:6px;font-size:0.8rem;font-weight:600;color:var(--dark)}
+
+/* SERVICES */
+.services-sec{background:var(--bg)}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px}
+.service-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:34px 28px;transition:box-shadow .25s,transform .25s,border-color .25s}
+.service-card:hover{box-shadow:0 8px 32px rgba(0,0,0,0.09);transform:translateY(-4px);border-color:var(--accent)}
+.sc-icon{width:52px;height:52px;background:var(--accent-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:18px;border:1px solid rgba(245,196,0,0.3)}
+.sc-title{font-size:1rem;font-weight:600;color:var(--blue);margin-bottom:9px}
+.sc-desc{font-size:0.86rem;color:var(--muted);line-height:1.7}
+.sc-link{display:inline-flex;align-items:center;gap:5px;margin-top:16px;font-size:0.8rem;font-weight:600;color:var(--accent-dark);text-decoration:none;transition:gap .15s}
+.sc-link:hover{gap:8px}
+
+/* GARANTIES */
+.garanties{background:var(--blue);padding:56px 40px}
+.garanties-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.garantie-item{padding:28px 24px;border-right:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:10px}
+.garantie-item:last-child{border-right:none}
+.garantie-icon{font-size:1.7rem}
+.garantie-title{font-size:0.95rem;font-weight:600;color:var(--white)}
+.garantie-desc{font-size:0.82rem;color:rgba(255,255,255,0.58);line-height:1.65}
+
+.zone-map-real{display:flex;flex-direction:column;gap:10px}
+.map-open-btn{display:inline-flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--border);border-radius:6px;padding:9px 16px;font-size:0.82rem;font-weight:600;color:var(--blue);text-decoration:none;transition:border-color .18s,background .18s;width:fit-content}
+.map-open-btn:hover{border-color:var(--accent);background:var(--accent-bg)}
+
+/* ZONE */
+.zone{background:var(--white)}
+.zone-inner{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.zone-map{background:linear-gradient(135deg,#dde6f0,#b8cede);height:360px;border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center}
+.zone-map-pin{font-size:3rem;display:block;margin-bottom:10px}
+.zone-map-label{font-weight:700;font-size:1.1rem;color:var(--blue)}
+.zone-map-sub{font-size:0.82rem;color:var(--mid);margin-top:4px}
+.zone-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 32px}
+.zone-town{display:flex;align-items:center;gap:7px;font-size:0.88rem;color:var(--mid)}
+.zone-town::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;flex-shrink:0}
+
+/* CONTACT */
+.contact-sec{background:var(--bg)}
+.contact-inner{display:grid;grid-template-columns:5fr 7fr;gap:52px;align-items:start;margin-top:48px}
+.contact-info-box{background:var(--blue);border-radius:8px;padding:36px 32px;display:flex;flex-direction:column;gap:24px}
+.ci-item{display:flex;gap:14px;align-items:flex-start}
+.ci-icon{width:38px;height:38px;background:rgba(255,255,255,0.1);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.ci-label{font-size:0.65rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+.ci-value{font-size:0.92rem;color:var(--white);font-weight:500}
+.ci-sub{font-size:0.76rem;color:rgba(255,255,255,0.5);margin-top:2px}
+.ci-divider{height:1px;background:rgba(255,255,255,0.1)}
+.hours-table{display:flex;flex-direction:column;gap:7px}
+.hours-row{display:flex;justify-content:space-between;font-size:0.82rem}
+.hours-row span:first-child{color:rgba(255,255,255,0.55)}
+.hours-row span:last-child{color:var(--white);font-weight:500}
+.hours-row.special span:last-child{color:var(--accent)}
+.contact-form-box{background:var(--white);border-radius:8px;padding:36px 32px;border:1px solid var(--border)}
+.form-title{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--blue);margin-bottom:26px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:0.72rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--mid)}
+.form-group input,.form-group select,.form-group textarea{background:var(--bg);border:1.5px solid var(--border);border-radius:5px;padding:11px 13px;font-family:'Outfit',sans-serif;font-size:0.88rem;color:var(--dark);outline:none;transition:border-color .2s;width:100%}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical}
+.form-submit{margin-top:14px;width:100%;justify-content:center;font-size:0.9rem;padding:14px}
+
+/* FOOTER */
+footer{background:var(--dark);padding:52px 40px 0}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:52px;padding-bottom:44px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.footer-logo-name{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--white);margin-bottom:10px}
+.footer-desc{font-size:0.84rem;color:rgba(255,255,255,0.48);line-height:1.75;max-width:300px;margin-bottom:18px}
+.footer-rge{display:inline-flex;align-items:center;gap:7px;background:rgba(245,196,0,0.1);border:1px solid rgba(245,196,0,0.28);padding:6px 13px;border-radius:4px;font-size:0.73rem;font-weight:600;color:var(--accent)}
+.footer-col-title{font-size:0.7rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:16px}
+.footer-links-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.footer-links-list a{font-size:0.84rem;color:rgba(255,255,255,0.55);text-decoration:none;transition:color .18s}
+.footer-links-list a:hover{color:var(--accent)}
+.footer-contact-item{display:flex;align-items:flex-start;gap:9px;font-size:0.84rem;color:rgba(255,255,255,0.55);margin-bottom:10px}
+.footer-bottom{max-width:1200px;margin:0 auto;padding:18px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.footer-copy{font-size:0.73rem;color:rgba(255,255,255,0.28)}
+.footer-legal{display:flex;gap:18px;flex-wrap:wrap}
+.footer-legal a{font-size:0.73rem;color:rgba(255,255,255,0.32);text-decoration:none;transition:color .18s}
+.footer-legal a:hover{color:var(--accent)}
+
+/* MODALS */
+.legal-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.legal-overlay.open{opacity:1;pointer-events:all}
+.legal-panel{background:var(--white);width:100%;max-width:760px;max-height:90vh;display:flex;flex-direction:column;transform:translateY(30px);transition:transform .35s cubic-bezier(0.23,1,0.32,1);border-radius:8px 8px 0 0}
+.legal-overlay.open .legal-panel{transform:translateY(0)}
+.legal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 26px;border-bottom:1px solid var(--border);flex-shrink:0}
+.legal-title{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--blue)}
+.legal-close{width:34px;height:34px;background:var(--light);border:none;border-radius:50%;font-size:0.82rem;cursor:pointer;color:var(--mid);display:flex;align-items:center;justify-content:center;transition:background .18s,color .18s}
+.legal-close:hover{background:var(--accent);color:#000}
+.legal-body{overflow-y:auto;padding:26px;flex:1}
+.legal-body::-webkit-scrollbar{width:4px}
+.legal-body::-webkit-scrollbar-track{background:var(--bg)}
+.legal-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.legal-section{margin-bottom:26px;padding-bottom:26px;border-bottom:1px solid var(--border)}
+.legal-section:last-child{border-bottom:none;margin-bottom:0}
+.legal-section h2{font-size:0.82rem;font-weight:700;color:var(--blue);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.07em}
+.legal-section p{font-size:0.86rem;color:var(--mid);line-height:1.75;margin-bottom:8px}
+.legal-section p:last-child{margin-bottom:0}
+.legal-section ul{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.legal-section ul li{font-size:0.86rem;color:var(--mid);line-height:1.65;padding-left:16px;position:relative}
+.legal-section ul li::before{content:'›';position:absolute;left:0;color:var(--accent-dark);font-weight:700}
+
+/* Cookie rows */
+.cookie-row{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--border)}
+.cookie-row:last-of-type{border-bottom:none}
+.cookie-name{font-size:0.88rem;font-weight:600;color:var(--dark);margin-bottom:4px}
+.cookie-badge{font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.always-on{background:#e8f5e9;color:#2e7d32}
+.always-off{background:var(--light);color:var(--muted)}
+.toggle-switch{flex-shrink:0;cursor:pointer;margin-top:2px}
+.toggle-switch input{display:none}
+.toggle-track{width:44px;height:24px;background:var(--border);border-radius:12px;position:relative;transition:background .25s}
+.toggle-switch input:checked+.toggle-track{background:var(--blue)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;background:white;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.2);transition:transform .25s cubic-bezier(0.23,1,0.32,1)}
+.toggle-switch input:checked+.toggle-track .toggle-thumb{transform:translateX(20px)}
+.cookie-modal-actions{display:flex;gap:9px;margin-top:22px;flex-wrap:wrap}
+.btn-sm{font-family:'Outfit',sans-serif;font-size:0.78rem;font-weight:600;padding:9px 17px;border-radius:4px;cursor:pointer;border:none;transition:all .18s}
+.btn-sm-primary{background:var(--blue);color:white}
+.btn-sm-primary:hover{background:#152840}
+.btn-sm-outline{background:transparent;color:var(--mid);border:1px solid var(--border)}
+.btn-sm-outline:hover{border-color:var(--mid);color:var(--dark)}
+
+/* COOKIE BANNER */
+.cookie-banner{position:fixed;bottom:0;left:0;right:0;z-index:400;background:var(--white);border-top:3px solid var(--accent);box-shadow:0 -4px 24px rgba(0,0,0,0.12);padding:18px 40px;transform:translateY(100%);transition:transform .4s cubic-bezier(0.23,1,0.32,1)}
+.cookie-banner.visible{transform:translateY(0)}
+.cookie-banner-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.cookie-banner-text{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:260px}
+.cookie-banner-icon{font-size:1.3rem;flex-shrink:0;margin-top:2px}
+.cookie-banner-text strong{display:block;font-size:0.9rem;color:var(--dark);margin-bottom:3px}
+.cookie-banner-text p{font-size:0.77rem;color:var(--muted);line-height:1.55}
+.cookie-banner-actions{display:flex;gap:9px;flex-shrink:0;flex-wrap:wrap}
+.cbtn{font-family:'Outfit',sans-serif;font-size:0.79rem;font-weight:600;padding:10px 19px;border-radius:4px;cursor:pointer;border:none;white-space:nowrap;transition:all .18s}
+.cbtn-settings{background:var(--bg);color:var(--mid);border:1px solid var(--border)}
+.cbtn-settings:hover{border-color:var(--mid)}
+.cbtn-refuse{background:var(--light);color:var(--dark)}
+.cbtn-refuse:hover{background:var(--border)}
+.cbtn-accept{background:var(--accent);color:#000}
+.cbtn-accept:hover{background:var(--accent-dark)}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .garanties-grid{grid-template-columns:repeat(2,1fr)}
+  .garantie-item{border-right:none;border-bottom:1px solid rgba(255,255,255,0.1)}
+  .garantie-item:nth-child(3),.garantie-item:nth-child(4){border-bottom:none}
+}
+@media(max-width:900px){
+  .topbar{padding:8px 20px}
+  .topbar-left .topbar-item:nth-child(2){display:none}
+  .topbar-badge{display:none}
+  .nav-inner{padding:0 20px}
+  .nav-links,.nav-cta-btn{display:none}
+  .burger{display:flex}
+  .mobile-menu{display:flex}
+  section{padding:56px 20px}
+  .hero-content{padding:80px 20px 120px}
+  .hero h1{font-size:clamp(1.9rem,7vw,2.8rem)}
+  .hero-actions{flex-direction:column}
+  .btn-primary,.btn-outline{width:100%;justify-content:center}
+  .hero-stats-inner{grid-template-columns:repeat(2,1fr);padding:0 20px}
+  .hero-stat:nth-child(2){border-right:none}
+  .hero-stat:nth-child(3){border-top:1px solid var(--border)}
+  .hero-stat:nth-child(4){border-top:1px solid var(--border);border-right:none}
+  .presentation-inner{grid-template-columns:1fr;gap:40px}
+  .pres-img-wrap{order:-1}
+  .pres-img-wrap img{height:280px}
+  .pres-badge{right:8px;bottom:-14px;width:86px;height:86px}
+  .pres-badge-num{font-size:1.3rem}
+  .pres-content{padding-right:0}
+  .services-grid{grid-template-columns:1fr;gap:14px}
+  .garanties{padding:36px 20px}
+  .garanties-grid{grid-template-columns:1fr 1fr}
+  .zone-inner{grid-template-columns:1fr;gap:28px}
+  .zone-map-real iframe{height:220px}
+  .contact-inner{grid-template-columns:1fr;gap:20px}
+  .form-grid{grid-template-columns:1fr}
+  .form-group.full{grid-column:auto}
+  .footer-grid{grid-template-columns:1fr;gap:28px}
+  .footer-bottom{flex-direction:column;align-items:center;text-align:center}
+  footer{padding:36px 20px 0}
+  .cookie-banner{padding:14px 20px}
+  .cookie-banner-inner{flex-direction:column;gap:12px}
+  .cookie-banner-actions{width:100%;justify-content:stretch}
+  .cbtn{flex:1;text-align:center}
+  .legal-panel{border-radius:8px 8px 0 0}
+  .legal-header{padding:16px 18px}
+  .legal-body{padding:18px}
+  .cookie-row{flex-direction:column;gap:10px}
+}
+@media(max-width:480px){
+  .garanties-grid{grid-template-columns:1fr}
+  .zone-list{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-item">📍 {{RUE}}, {{CP}} {{VILLE}}</div>
+    <div class="topbar-item">🕐 Lun–Sam 8h–19h · Dim 9h–12h</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <span class="topbar-badge">⚡ Dépannage 7j/7</span>
+    <a href="tel:{{TEL_RAW}}" class="topbar-phone">📞 {{TEL}}</a>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <ul class="mobile-nav-links">
+    <li><a href="#presentation" class="mobile-link">L'entreprise</a></li>
+    <li><a href="#services" class="mobile-link">Prestations</a></li>
+    <li><a href="#zone" class="mobile-link">Zone d'intervention</a></li>
+    <li><a href="#contact" class="mobile-link">Contact</a></li>
+  </ul>
+  <a href="#contact" class="mobile-menu-cta mobile-link">Demander un devis gratuit</a>
+  <a href="tel:{{TEL_RAW}}" class="mobile-menu-phone">📞 {{TEL}}</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div>
+      <div class="nav-logo-name">{{NOM_ENTREPRISE}}</div>
+      <div class="nav-logo-sub">Électricité · Saumur</div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#presentation">L'entreprise</a></li>
+      <li><a href="#services">Prestations</a></li>
+      <li><a href="#zone">Zone d'intervention</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta-btn">📋 Devis gratuit</a>
+    <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">⚡ Électricien certifié RGE — {{VILLE}} ({{NUM_DEPT}})</div>
+    <h1>Votre électricien de <span>confiance</span> à Saumur</h1>
+    <p class="hero-desc">Particuliers et professionnels — installation, dépannage, climatisation, automatismes et domotique. Intervention rapide dans tout le Saumurois.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">📋 Demander un devis gratuit</a>
+      <a href="tel:{{TEL_RAW}}" class="btn-outline">📞 {{TEL}}</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stats-inner">
+      <div class="hero-stat"><div class="stat-icon">⚡</div><div><div class="stat-num">7j/7</div><div class="stat-lbl">Dépannage disponible</div></div></div>
+      <div class="hero-stat"><div class="stat-icon">🏆</div><div><div class="stat-num">RGE</div><div class="stat-lbl">Certifié & qualifié</div></div></div>
+      <div class="hero-stat"><div class="stat-icon">📋</div><div><div class="stat-num">Gratuit</div><div class="stat-lbl">Devis sans engagement</div></div></div>
+      <div class="hero-stat"><div class="stat-icon">👷</div><div><div class="stat-num">Particuliers & Pros</div><div class="stat-lbl">Tous types de chantiers</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRESENTATION -->
+<section class="presentation" id="presentation">
+  <div class="container">
+    <div class="presentation-inner">
+      <div class="pres-img-wrap reveal">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80" alt="Électricien {{NOM_ENTREPRISE}} Saumur">
+        <div class="pres-badge">
+          <div class="pres-badge-num">RGE</div>
+          <div class="pres-badge-txt">Certifié</div>
+        </div>
+      </div>
+      <div class="pres-content reveal" style="transition-delay:.12s">
+        <div class="section-tag">L'entreprise</div>
+        <h2 class="section-title">Un artisan à l'écoute de vos projets</h2>
+        <p class="section-sub">{{NOM_ENTREPRISE}} est votre électricien de proximité à Saumur. J'interviens aussi bien chez les particuliers que les professionnels pour tous vos travaux d'électricité, en neuf ou en rénovation.</p>
+        <ul class="pres-list">
+          <li><div class="pres-check">✓</div><span>Devis détaillé et gratuit avant chaque intervention</span></li>
+          <li><div class="pres-check">✓</div><span>Travaux réalisés selon la norme NF C 15-100</span></li>
+          <li><div class="pres-check">✓</div><span>Dépannage rapide 7 jours sur 7, sans frais cachés</span></li>
+          <li><div class="pres-check">✓</div><span>Conseils personnalisés sur tous vos projets électriques</span></li>
+          <li><div class="pres-check">✓</div><span>Qualification RGE pour l'accès aux aides de l'État</span></li>
+        </ul>
+        <div class="rge-inline">🏅 Reconnu Garant de l'Environnement — MaPrimeRénov' éligible</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services-sec" id="services">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Nos prestations</div>
+      <h2 class="section-title">Des solutions pour tous vos projets</h2>
+      <p class="section-sub">Du dépannage d'urgence à la rénovation complète, {{NOM_ENTREPRISE}} accompagne particuliers et professionnels dans tout le Saumurois.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal"><div class="sc-icon">⚡</div><div class="sc-title">Installation électrique</div><p class="sc-desc">Tableaux électriques, câblage, prises, interrupteurs et éclairage — en construction neuve ou rénovation, aux normes NF C 15-100.</p><a href="#contact" class="sc-link">Demander un devis →</a></div>
+      <div class="service-card reveal" style="transition-delay:.08s"><div class="sc-icon">🔧</div><div class="sc-title">Dépannage d'urgence</div><p class="sc-desc">Panne électrique, disjoncteur, court-circuit — intervention rapide 7 jours sur 7 pour particuliers et professionnels.</p><a href="tel:{{TEL_RAW}}" class="sc-link">Appeler maintenant →</a></div>
+      <div class="service-card reveal" style="transition-delay:.16s"><div class="sc-icon">❄️</div><div class="sc-title">Climatisation</div><p class="sc-desc">Fourniture et installation de systèmes de climatisation réversibles pour un confort thermique optimal toute l'année.</p><a href="#contact" class="sc-link">Demander un devis →</a></div>
+      <div class="service-card reveal"><div class="sc-icon">🚪</div><div class="sc-title">Automatisme de portail</div><p class="sc-desc">Motorisation de portails coulissants ou battants, télécommandes, visiophone et contrôle d'accès. Sécurisez votre propriété.</p><a href="#contact" class="sc-link">Demander un devis →</a></div>
+      <div class="service-card reveal" style="transition-delay:.08s"><div class="sc-icon">🏠</div><div class="sc-title">Domotique</div><p class="sc-desc">Gestion intelligente de l'éclairage, des volets et du chauffage. Rendez votre habitation connectée pour plus de confort.</p><a href="#contact" class="sc-link">Demander un devis →</a></div>
+      <div class="service-card reveal" style="transition-delay:.16s"><div class="sc-icon">💻</div><div class="sc-title">Câblage réseau & informatique</div><p class="sc-desc">Prises RJ45, câblage informatique et infrastructure réseau pour bureaux, commerces et logements collectifs.</p><a href="#contact" class="sc-link">Demander un devis →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- GARANTIES -->
+<div class="garanties">
+  <div class="garanties-grid">
+    <div class="garantie-item reveal"><div class="garantie-icon">📋</div><div class="garantie-title">Devis gratuit</div><p class="garantie-desc">Un devis complet et détaillé vous est remis avant chaque intervention, sans engagement.</p></div>
+    <div class="garantie-item reveal" style="transition-delay:.08s"><div class="garantie-icon">🛡️</div><div class="garantie-title">Travaux garantis</div><p class="garantie-desc">Toutes les installations sont réalisées dans les règles de l'art et conformes aux normes en vigueur.</p></div>
+    <div class="garantie-item reveal" style="transition-delay:.16s"><div class="garantie-icon">⚡</div><div class="garantie-title">Réactivité 7j/7</div><p class="garantie-desc">Dépannage disponible tous les jours. Votre urgence est notre priorité absolue.</p></div>
+    <div class="garantie-item reveal" style="transition-delay:.24s"><div class="garantie-icon">💬</div><div class="garantie-title">Conseils personnalisés</div><p class="garantie-desc">Artisan à votre écoute, je vous guide vers les meilleures solutions pour votre budget.</p></div>
+  </div>
+</div>
+
+<!-- ZONE -->
+<section class="zone" id="zone">
+  <div class="container">
+    <div class="zone-inner">
+      <div class="reveal">
+        <div class="section-tag">Zone d'intervention</div>
+        <h2 class="section-title">Saumur et ses environs</h2>
+        <p class="section-sub">Basé à Saumur, j'interviens dans tout le Saumurois et les communes alentours pour tous vos travaux d'électricité.</p>
+        <!--
+          ZONE LISTE DES VILLES (optionnel)
+          ─────────────────────────────────
+          Pour lister les villes où tu interviens, décommente le bloc ci-dessous
+          et remplace chaque ville par la tienne. Tu peux en ajouter/retirer.
+
+          <div class="zone-list">
+            <div class="zone-town">Ville 1</div>
+            <div class="zone-town">Ville 2</div>
+            <div class="zone-town">Ville 3</div>
+            <div class="zone-town">Ville 4</div>
+          </div>
+        -->
+        <a href="#contact" class="btn-primary" style="width:fit-content">Me contacter pour ma zone →</a>
+      </div>
+      <div class="zone-map-real reveal" style="transition-delay:.12s">
+        <!--
+          CARTE GOOGLE MAPS (optionnel)
+          ─────────────────────────────
+          Pour afficher une vraie carte, remplace le <div> placeholder ci-dessous
+          par une iframe Google Maps :
+
+          1. Va sur https://www.google.com/maps
+          2. Cherche ton adresse
+          3. Clique "Partager" > "Intégrer une carte" > copie le code iframe
+          4. Colle-le ici à la place du <div class="zone-map">
+
+          Exemple :
+          <iframe src="https://www.google.com/maps/embed?pb=..."
+                  width="100%" height="380"
+                  style="border:0;border-radius:8px;display:block;"
+                  allowfullscreen="" loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"></iframe>
+        -->
+        <div class="zone-map">
+          <div>
+            <span class="zone-map-pin">📍</span>
+            <div class="zone-map-label">Carte à intégrer</div>
+            <div class="zone-map-sub">Remplacer ce bloc par une iframe Google Maps</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-sec" id="contact">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Contact</div>
+      <h2 class="section-title">Demandez un devis gratuit</h2>
+      <p class="section-sub">Décrivez votre projet, je vous recontacte rapidement pour convenir d'un rendez-vous.</p>
+    </div>
+    <div class="contact-inner">
+      <div class="contact-info-box reveal">
+        <div class="ci-item">
+          <div class="ci-icon">📞</div>
+          <div><div class="ci-label">Téléphone</div><a href="tel:{{TEL_RAW}}" class="ci-value" style="text-decoration:none;color:white">{{TEL}}</a><div class="ci-sub">Dépannage 7j/7</div></div>
+        </div>
+        <div class="ci-divider"></div>
+        <div class="ci-item">
+          <div class="ci-icon">📍</div>
+          <div><div class="ci-label">Adresse</div><div class="ci-value">{{RUE}}</div><div class="ci-sub">{{CP}} {{VILLE}} ({{DEPARTEMENT}})</div></div>
+        </div>
+        <div class="ci-divider"></div>
+        <div><div class="ci-label" style="margin-bottom:12px">Horaires</div>
+          <div class="hours-table">
+            <div class="hours-row"><span>Lun — Vendredi</span><span>08h00 – 19h00</span></div>
+            <div class="hours-row"><span>Samedi</span><span>08h00 – 19h00</span></div>
+            <div class="hours-row"><span>Dimanche</span><span>09h00 – 12h00</span></div>
+            <div class="hours-row special"><span>Dépannage</span><span>7 jours / 7</span></div>
+          </div>
+        </div>
+        <div class="ci-divider"></div>
+        <div><div class="ci-label" style="margin-bottom:8px">Informations légales</div><div class="ci-sub" style="line-height:1.85">SIRET : {{SIRET}}<br>SIREN : {{SIREN}}<br>Code APE : {{CODE_APE}}</div></div>
+      </div>
+      <div class="contact-form-box reveal" style="transition-delay:.12s">
+        <div class="form-title">Envoyez votre demande</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Prénom *</label><input type="text" placeholder="Jean"></div>
+          <div class="form-group"><label>Nom *</label><input type="text" placeholder="Dupont"></div>
+          <div class="form-group"><label>Téléphone *</label><input type="tel" placeholder="06 xx xx xx xx"></div>
+          <div class="form-group"><label>Code postal</label><input type="text" placeholder="{{CP}}"></div>
+          <div class="form-group full"><label>Type de prestation</label>
+            <select><option value="" disabled selected>Sélectionnez…</option><option>Installation électrique</option><option>Dépannage d'urgence</option><option>Climatisation</option><option>Automatisme de portail</option><option>Domotique</option><option>Câblage réseau</option><option>Autre</option></select>
+          </div>
+          <div class="form-group full"><label>Votre message</label><textarea rows="5" placeholder="Décrivez votre projet ou votre besoin…"></textarea></div>
+        </div>
+        <button type="button" class="btn-primary form-submit">Envoyer ma demande →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo-name">{{NOM_ENTREPRISE}}</div>
+      <p class="footer-desc">Électricien à Saumur, au service des particuliers et des professionnels. Installations électriques, dépannage, climatisation et domotique dans tout le Saumurois.</p>
+      <div class="footer-rge">🏅 Certifié RGE — Reconnu Garant de l'Environnement</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigation</div>
+      <ul class="footer-links-list">
+        <li><a href="#presentation">L'entreprise</a></li>
+        <li><a href="#services">Nos prestations</a></li>
+        <li><a href="#zone">Zone d'intervention</a></li>
+        <li><a href="#contact">Contact & Devis</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <div class="footer-contact-item"><span>📞</span><a href="tel:{{TEL_RAW}}" style="color:rgba(255,255,255,0.55);text-decoration:none">{{TEL}}</a></div>
+      <div class="footer-contact-item"><span>📍</span><span>{{RUE}}<br>{{CP}} {{VILLE}}</span></div>
+      <div class="footer-contact-item"><span>🕐</span><span>Lun–Sam 8h–19h · Dim 9h–12h</span></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 {{NOM_ENTREPRISE}} — Électricité Générale à {{VILLE}} ({{NUM_DEPT}})</div>
+    <div class="footer-legal">
+      <a href="#" id="openMentions">Mentions légales</a>
+      <a href="#" id="openConfidentialite">Politique de confidentialité</a>
+      <a href="#" id="openCookiesSettings">Gestion des cookies</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL MENTIONS LÉGALES -->
+<div class="legal-overlay" id="modalMentions">
+  <div class="legal-panel">
+    <div class="legal-header"><div class="legal-title">Mentions légales</div><button class="legal-close" data-close="modalMentions">✕</button></div>
+    <div class="legal-body">
+
+      <div class="legal-section">
+        <h2>1. Éditeur du site</h2>
+        <p>Le présent site internet est édité par :</p>
+        <p><strong>{{NOM_ENTREPRISE}}</strong> — Entreprise individuelle<br>
+        {{ADRESSE_COMPLETE}}<br>
+        Téléphone : <a href="tel:{{TEL_RAW}}" style="color:var(--blue)">{{TEL}}</a><br>
+        SIRET : {{SIRET}}<br>
+        SIREN : {{SIREN}}<br>
+        Code APE / NAF : {{CODE_APE}} — Travaux d'installation électrique dans tous locaux<br>
+        Régime : Entreprise individuelle soumise au régime réel d'imposition<br>
+        Non assujetti à TVA (franchise en base, art. 293 B du CGI) — ou préciser si applicable</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>2. Directeur de la publication</h2>
+        <p>M. {{NOM_GERANT}}, en qualité de gérant et responsable de l'entreprise individuelle {{NOM_ENTREPRISE}}, est le directeur de la publication du présent site.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>3. Hébergement</h2>
+        <p>Ce site est hébergé par un prestataire professionnel d'hébergement web. Les coordonnées précises de l'hébergeur seront communiquées sur simple demande adressée à {{NOM_ENTREPRISE}}. Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), l'hébergeur conserve les données permettant d'identifier toute personne ayant contribué à la création d'un contenu en ligne.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>4. Propriété intellectuelle</h2>
+        <p>L'ensemble des éléments constituant ce site (textes, images, graphismes, logo, icônes, sons, logiciels, mise en page, base de données) est la propriété exclusive de {{NOM_ENTREPRISE}}, sauf mention contraire expresse.</p>
+        <p>Toute reproduction, représentation, modification, publication, adaptation, totale ou partielle, de ces éléments, par quelque procédé ou support que ce soit, est strictement interdite sans l'autorisation écrite préalable de {{NOM_ENTREPRISE}}. Toute exploitation non autorisée constituerait une contrefaçon sanctionnée par les articles L.335-2 et suivants du Code de la propriété intellectuelle.</p>
+        <p>Les marques et logos reproduits sur ce site sont déposés par les sociétés qui en sont propriétaires. Toute reproduction sans autorisation est interdite.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>5. Limitation de responsabilité</h2>
+        <p>{{NOM_ENTREPRISE}} s'efforce d'assurer l'exactitude et la mise à jour des informations diffusées sur ce site. Toutefois, {{NOM_ENTREPRISE}} ne peut garantir l'exactitude, la complétude, l'actualité ou l'adéquation des informations et services proposés sur ce site à des fins particulières.</p>
+        <p>En conséquence, {{NOM_ENTREPRISE}} décline toute responsabilité pour :</p>
+        <ul>
+          <li>Toute imprécision, inexactitude ou omission portant sur des informations disponibles sur le site</li>
+          <li>Tous dommages directs ou indirects causés au visiteur résultant de l'accès au site ou de l'utilisation des informations qu'il contient</li>
+          <li>Toute interruption ou indisponibilité du site, quelle qu'en soit la cause</li>
+          <li>Toute intrusion extérieure ou présence de virus informatiques</li>
+          <li>Tout dommage causé à l'équipement informatique des utilisateurs résultant de l'utilisation du site</li>
+        </ul>
+        <p>Les informations présentées sur ce site le sont à titre indicatif et ne constituent pas un conseil professionnel. Pour toute question technique ou juridique, il convient de contacter directement {{NOM_ENTREPRISE}}.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>6. Liens hypertextes</h2>
+        <p>Ce site peut contenir des liens hypertextes vers d'autres sites internet. {{NOM_ENTREPRISE}} n'exerce aucun contrôle sur ces sites tiers et décline toute responsabilité quant à leur contenu, leurs pratiques en matière de données personnelles ou tout dommage pouvant résulter de leur consultation.</p>
+        <p>La création de liens hypertextes pointant vers le présent site est soumise à l'accord préalable écrit de {{NOM_ENTREPRISE}}. Cet accord ne peut en aucun cas être assimilé à un accord implicite d'affiliation.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>7. Données personnelles et cookies</h2>
+        <p>La collecte et le traitement des données personnelles effectués dans le cadre de l'utilisation de ce site sont régis par la <strong>Politique de confidentialité</strong> et la <strong>Politique de gestion des cookies</strong> accessibles depuis le bas de chaque page. Ces traitements sont conformes au Règlement Général sur la Protection des Données (RGPD — UE 2016/679) et à la loi Informatique et Libertés modifiée.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>8. Droit applicable et juridiction compétente</h2>
+        <p>Le présent site et ses contenus sont régis par le droit français. En cas de litige relatif à l'interprétation ou l'exécution des présentes mentions légales, et à défaut d'accord amiable, les tribunaux français seront seuls compétents.</p>
+        <p>Conformément aux dispositions du Code de la consommation concernant le règlement amiable des litiges, {{NOM_ENTREPRISE}} adhère au service du médiateur de la consommation. Pour tout litige non résolu, le consommateur peut recourir gratuitement à ce service de médiation.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>9. Accessibilité</h2>
+        <p>{{NOM_ENTREPRISE}} s'efforce de rendre ce site accessible au plus grand nombre. En cas de difficulté d'accès, vous pouvez nous contacter au {{TEL}} afin d'obtenir les informations souhaitées par un autre moyen.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>10. Mise à jour</h2>
+        <p>Les présentes mentions légales peuvent être modifiées à tout moment, sans préavis. Il est conseillé de les consulter régulièrement. La version en vigueur est celle accessible en ligne à la date de votre visite.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIDENTIALITÉ -->
+<div class="legal-overlay" id="modalConfidentialite">
+  <div class="legal-panel">
+    <div class="legal-header"><div class="legal-title">Politique de confidentialité</div><button class="legal-close" data-close="modalConfidentialite">✕</button></div>
+    <div class="legal-body">
+
+      <div class="legal-section">
+        <h2>1. Responsable du traitement</h2>
+        <p>Le responsable du traitement des données à caractère personnel collectées sur ce site est :</p>
+        <p><strong>{{NOM_ENTREPRISE}}</strong> — Entreprise individuelle<br>
+        {{RUE}}, {{CP}} {{VILLE}}<br>
+        Téléphone : {{TEL}}<br>
+        SIRET : {{SIRET}}</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>2. Données collectées</h2>
+        <p>Dans le cadre de l'utilisation de ce site, {{NOM_ENTREPRISE}} est susceptible de collecter les catégories de données personnelles suivantes :</p>
+        <ul>
+          <li><strong>Données d'identification</strong> : nom, prénom</li>
+          <li><strong>Données de contact</strong> : numéro de téléphone, code postal</li>
+          <li><strong>Données relatives à votre projet</strong> : type de prestation demandée, description du besoin, message libre</li>
+          <li><strong>Données de navigation</strong> : adresse IP, pages consultées, durée de visite, type de navigateur — uniquement avec votre consentement préalable et explicite</li>
+        </ul>
+        <p>{{NOM_ENTREPRISE}} s'engage à ne collecter que les données strictement nécessaires à la finalité poursuivie (principe de minimisation, art. 5 RGPD). Aucune donnée dite « sensible » au sens de l'article 9 du RGPD n'est collectée.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>3. Finalités et bases légales des traitements</h2>
+        <ul>
+          <li><strong>Traitement des demandes de contact et de devis</strong> — Base légale : exécution de mesures précontractuelles à la demande de la personne concernée (art. 6.1.b RGPD)</li>
+          <li><strong>Amélioration du site et mesure d'audience anonymisée</strong> — Base légale : consentement de la personne concernée (art. 6.1.a RGPD), librement donné, spécifique, éclairé et univoque</li>
+          <li><strong>Respect des obligations légales et réglementaires</strong> — Base légale : obligation légale (art. 6.1.c RGPD)</li>
+          <li><strong>Défense des intérêts légitimes de {{NOM_ENTREPRISE}}</strong> (sécurité du site, lutte contre la fraude) — Base légale : intérêts légitimes (art. 6.1.f RGPD)</li>
+        </ul>
+      </div>
+
+      <div class="legal-section">
+        <h2>4. Durée de conservation</h2>
+        <ul>
+          <li><strong>Données de contact et de devis</strong> : conservées pendant <strong>3 ans</strong> à compter du dernier contact, ou jusqu'à exercice du droit à l'effacement</li>
+          <li><strong>Données de navigation</strong> : conservées au maximum <strong>13 mois</strong> à compter du dépôt du cookie, conformément aux recommandations de la CNIL</li>
+          <li><strong>Consentement aux cookies</strong> : mémorisé pendant <strong>13 mois</strong>, après quoi le consentement est redemandé</li>
+        </ul>
+        <p>À l'issue de ces délais, les données sont supprimées définitivement ou anonymisées.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>5. Destinataires des données</h2>
+        <p>Les données collectées sont destinées exclusivement à {{NOM_ENTREPRISE}} dans le cadre de ses activités professionnelles. Elles ne sont ni vendues, ni louées, ni cédées à des tiers à des fins commerciales.</p>
+        <p>Elles peuvent être transmises à des sous-traitants techniques (hébergeur, solution de messagerie) dans le strict cadre de l'exécution de leurs prestations, lesquels sont soumis à des obligations contractuelles de confidentialité et de sécurité conformes au RGPD.</p>
+        <p>En cas d'obligation légale, judiciaire ou réglementaire, ces données pourront être communiquées aux autorités compétentes.</p>
+        <p><strong>Aucun transfert de données hors de l'Union Européenne</strong> n'est effectué à ce jour.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>6. Vos droits (RGPD)</h2>
+        <p>Conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679) et à la loi n° 78-17 du 6 janvier 1978 relative à l'informatique, aux fichiers et aux libertés, vous disposez des droits suivants sur vos données personnelles :</p>
+        <ul>
+          <li><strong>Droit d'accès</strong> (art. 15 RGPD) : obtenir confirmation que des données vous concernant sont traitées et en obtenir une copie</li>
+          <li><strong>Droit de rectification</strong> (art. 16 RGPD) : faire corriger des données inexactes ou incomplètes</li>
+          <li><strong>Droit à l'effacement</strong> (art. 17 RGPD) : demander la suppression de vos données dans les cas prévus par la loi</li>
+          <li><strong>Droit à la limitation du traitement</strong> (art. 18 RGPD) : demander la suspension temporaire du traitement</li>
+          <li><strong>Droit à la portabilité</strong> (art. 20 RGPD) : recevoir vos données dans un format structuré, couramment utilisé et lisible par machine</li>
+          <li><strong>Droit d'opposition</strong> (art. 21 RGPD) : vous opposer à tout moment au traitement de vos données pour des raisons tenant à votre situation particulière</li>
+          <li><strong>Droit de retirer votre consentement</strong> à tout moment, sans porter atteinte à la licéité des traitements effectués avant ce retrait</li>
+          <li><strong>Droit de définir des directives</strong> relatives au sort de vos données après votre décès</li>
+        </ul>
+        <p>Pour exercer l'un de ces droits, contactez-nous par téléphone au <strong>{{TEL}}</strong> ou par courrier à l'adresse suivante : {{NOM_ENTREPRISE}}, {{RUE}}, {{CP}} {{VILLE}}. Nous nous engageons à vous répondre dans un délai d'un mois à compter de la réception de votre demande.</p>
+        <p>En cas de réponse insatisfaisante ou d'absence de réponse, vous disposez du droit d'introduire une réclamation auprès de l'autorité de contrôle compétente : la <strong>Commission Nationale de l'Informatique et des Libertés (CNIL)</strong>, 3 Place de Fontenoy, 75007 Paris — <a href="https://www.cnil.fr" target="_blank" rel="noopener" style="color:var(--blue)">www.cnil.fr</a>.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>7. Sécurité des données</h2>
+        <p>{{NOM_ENTREPRISE}} met en œuvre les mesures techniques et organisationnelles appropriées, conformément à l'article 32 du RGPD, pour assurer la sécurité, l'intégrité et la confidentialité de vos données personnelles et les protéger contre tout accès non autorisé, divulgation, altération ou destruction accidentelle ou illicite.</p>
+        <p>En cas de violation de données à caractère personnel susceptible d'engendrer un risque élevé pour vos droits et libertés, vous en serez informé dans les meilleurs délais, conformément à l'article 34 du RGPD.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>8. Formulaire de contact</h2>
+        <p>L'utilisation du formulaire de contact présent sur ce site implique la collecte des données que vous renseignez. Ces données sont utilisées exclusivement pour traiter votre demande et ne font l'objet d'aucune utilisation commerciale non sollicitée. Vous pouvez à tout moment demander leur suppression en nous contactant.</p>
+        <p>Le formulaire de contact est fourni à titre indicatif. L'envoi d'un message ne constitue pas un engagement contractuel de la part de {{NOM_ENTREPRISE}}.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>9. Cookies — Renvoi</h2>
+        <p>La gestion détaillée des cookies déposés sur ce site est décrite dans notre <strong>Politique de gestion des cookies</strong>, accessible via le lien dédié en bas de chaque page. Vous pouvez modifier vos préférences à tout moment.</p>
+      </div>
+
+      <div class="legal-section">
+        <h2>10. Mise à jour de la politique</h2>
+        <p>La présente politique de confidentialité peut être mise à jour à tout moment afin de refléter les évolutions légales, réglementaires ou techniques. La date de dernière mise à jour sera indiquée en haut du document. Nous vous encourageons à la consulter régulièrement. En continuant à utiliser le site après toute modification, vous acceptez la politique mise à jour.</p>
+        <p><em>Dernière mise à jour : avril 2025</em></p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COOKIES -->
+<div class="legal-overlay" id="modalCookies">
+  <div class="legal-panel">
+    <div class="legal-header"><div class="legal-title">Gestion des cookies</div><button class="legal-close" data-close="modalCookies">✕</button></div>
+    <div class="legal-body">
+      <div class="legal-section"><h2>À quoi servent les cookies ?</h2><p>Les cookies sont de petits fichiers déposés sur votre appareil lors de votre visite. Ils assurent le bon fonctionnement du site et, avec votre consentement, mesurent son audience.</p></div>
+      <div class="legal-section"><h2>Vos préférences</h2>
+        <div class="cookie-row"><div><div class="cookie-name">🔒 Cookies nécessaires</div><p style="font-size:.82rem;color:var(--muted);margin-top:4px">Indispensables au fonctionnement (mémorisation du consentement). Non désactivables.</p></div><span class="cookie-badge always-on">Toujours actif</span></div>
+        <div class="cookie-row"><div><div class="cookie-name">📊 Cookies analytiques</div><p style="font-size:.82rem;color:var(--muted);margin-top:4px">Mesure d'audience anonymisée pour améliorer le site. Uniquement avec votre accord.</p></div><label class="toggle-switch"><input type="checkbox" id="analyticsToggle"><div class="toggle-track"><div class="toggle-thumb"></div></div></label></div>
+        <div class="cookie-row"><div><div class="cookie-name">🎯 Cookies marketing</div><p style="font-size:.82rem;color:var(--muted);margin-top:4px">Ce site n'utilise aucun cookie marketing ou publicitaire.</p></div><span class="cookie-badge always-off">Non utilisé</span></div>
+      </div>
+      <div class="legal-section"><h2>Durée de conservation</h2><p>Votre choix est mémorisé <strong>13 mois</strong>. Modifiable à tout moment via "Gestion des cookies" en bas de page.</p></div>
+      <div class="cookie-modal-actions">
+        <button class="btn-sm btn-sm-primary" id="saveCookiePrefs">Enregistrer mes choix</button>
+        <button class="btn-sm btn-sm-outline" id="acceptAllFromModal">Tout accepter</button>
+        <button class="btn-sm btn-sm-outline" id="refuseAllFromModal">Tout refuser</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COOKIE BANNER -->
+<div class="cookie-banner" id="cookieBanner">
+  <div class="cookie-banner-inner">
+    <div class="cookie-banner-text">
+      <span class="cookie-banner-icon">🍪</span>
+      <div><strong>Ce site utilise des cookies</strong><p>Nous utilisons des cookies pour améliorer votre expérience. Certains sont nécessaires, d'autres nécessitent votre consentement (RGPD).</p></div>
+    </div>
+    <div class="cookie-banner-actions">
+      <button class="cbtn cbtn-settings" id="cookieSettingsBtn">Personnaliser</button>
+      <button class="cbtn cbtn-refuse" id="cookieRefuseBtn">Tout refuser</button>
+      <button class="cbtn cbtn-accept" id="cookieAcceptBtn">Tout accepter</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// BURGER
+const burger=document.getElementById('burger'),mobileMenu=document.getElementById('mobileMenu');
+burger.addEventListener('click',()=>{const o=mobileMenu.classList.toggle('open');burger.classList.toggle('open',o);document.body.style.overflow=o?'hidden':''});
+document.querySelectorAll('.mobile-link,.mobile-menu-phone').forEach(l=>l.addEventListener('click',()=>{mobileMenu.classList.remove('open');burger.classList.remove('open');document.body.style.overflow=''}));
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// MODALS
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
+document.getElementById('openMentions').addEventListener('click',e=>{e.preventDefault();openModal('modalMentions')});
+document.getElementById('openConfidentialite').addEventListener('click',e=>{e.preventDefault();openModal('modalConfidentialite')});
+document.getElementById('openCookiesSettings').addEventListener('click',e=>{e.preventDefault();syncToggle();openModal('modalCookies')});
+document.querySelectorAll('.legal-close').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+document.querySelectorAll('.legal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeModal(o.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.legal-overlay.open').forEach(m=>closeModal(m.id))});
+
+// COOKIES
+const COOKIE_KEY='rbeguin_consent';
+const banner=document.getElementById('cookieBanner');
+function getConsent(){try{return JSON.parse(localStorage.getItem(COOKIE_KEY))}catch{return null}}
+function saveConsent(a){localStorage.setItem(COOKIE_KEY,JSON.stringify({analytics:a,date:new Date().toISOString()}))}
+function hideBanner(){banner.classList.remove('visible')}
+function syncToggle(){const c=getConsent();document.getElementById('analyticsToggle').checked=c?c.analytics:false}
+(function(){const c=getConsent();if(!c){setTimeout(()=>banner.classList.add('visible'),900);return}if((Date.now()-new Date(c.date))/(1000*60*60*24*30)>13){localStorage.removeItem(COOKIE_KEY);setTimeout(()=>banner.classList.add('visible'),900)}})();
+document.getElementById('cookieAcceptBtn').addEventListener('click',()=>{saveConsent(true);hideBanner()});
+document.getElementById('cookieRefuseBtn').addEventListener('click',()=>{saveConsent(false);hideBanner()});
+document.getElementById('cookieSettingsBtn').addEventListener('click',()=>{syncToggle();hideBanner();openModal('modalCookies')});
+document.getElementById('saveCookiePrefs').addEventListener('click',()=>{saveConsent(document.getElementById('analyticsToggle').checked);closeModal('modalCookies')});
+document.getElementById('acceptAllFromModal').addEventListener('click',()=>{document.getElementById('analyticsToggle').checked=true;saveConsent(true);closeModal('modalCookies')});
+document.getElementById('refuseAllFromModal').addEventListener('click',()=>{document.getElementById('analyticsToggle').checked=false;saveConsent(false);closeModal('modalCookies')});
+</script>
+</body>
+</html>
